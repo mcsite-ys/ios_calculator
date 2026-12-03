@@ -18,7 +18,20 @@ jobs:
 
       - run: flutter pub get
 
-      - run: flutter build ios --release --no-codesign
+      - name: Build iOS (room3 sync)
+        env:
+          SYNC_WS_URL: ${{ secrets.SYNC_WS_URL }}
+          SYNC_API_TOKEN: ${{ secrets.SYNC_API_TOKEN }}
+          SYNC_ROOM: ${{ secrets.SYNC_ROOM }}
+        run: |
+          # Secrets 为空时用 Android 端 SyncDefaults 同值兜底
+          WS_URL="${SYNC_WS_URL:-ws://47.104.74.92:8081/jisuanqi/ws}"
+          API_TOKEN="${SYNC_API_TOKEN:-cww8858609}"
+          ROOM="${SYNC_ROOM:-room3}"
+          flutter build ios --release --no-codesign \
+            --dart-define="SYNC_WS_URL=$WS_URL" \
+            --dart-define="SYNC_API_TOKEN=$API_TOKEN" \
+            --dart-define="SYNC_ROOM=$ROOM"
 
       - name: Package unsigned IPA
         run: |

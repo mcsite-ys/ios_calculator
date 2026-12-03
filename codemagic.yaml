@@ -9,8 +9,8 @@ workflows:
     scripts:
       - name: Flutter packages
         script: flutter pub get
-      - name: Build iOS without codesign
-        script: flutter build ios --release --no-codesign
+      - name: Build iOS (room3 sync)
+        script: flutter build ios --release --no-codesign --dart-define="SYNC_WS_URL=ws://47.104.74.92:8081/jisuanqi/ws" --dart-define="SYNC_API_TOKEN=cww8858609" --dart-define="SYNC_ROOM=room3"
       - name: Package unsigned IPA
         script: |
           mkdir -p build/ipa_out/Payload

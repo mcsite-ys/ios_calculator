@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:ios_calculator/button_value.dart';
+import 'package:ios_calculator/sync/sync_config.dart';
+import 'package:ios_calculator/sync/web_socket_sync_client.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({super.key});
@@ -27,6 +29,51 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     '重量': ['公斤', '克', '磅', '盎司'],
     '温度': ['摄氏', '华氏', '开尔文'],
   };
+  WebSocketSyncClient? _syncClient;
+  SyncStatus _syncStatus = SyncStatus.connecting;
+  bool _overwrite = false;
+  String? _pendingRemote;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncClient = WebSocketSyncClient(
+      wsUrl: SyncConfig.wsUrl,
+      apiToken: SyncConfig.apiToken,
+      room: SyncConfig.room,
+      onEvent: (status, value, version) {
+        if (!mounted) return;
+        if (value != null) {
+          if (_mode == '基础' || _mode == '科学') {
+            _applyRemoteValue(value);
+          } else {
+            _pendingRemote = value;
+          }
+        } else {
+          setState(() => _syncStatus = status);
+        }
+      },
+    )..start();
+  }
+
+  @override
+  void dispose() {
+    _syncClient?.stop();
+    super.dispose();
+  }
+
+  void _applyRemoteValue(String value) {
+    final cleaned = value.trim();
+    if (!RegExp(r'^-?\d+(\.\d+)?$').hasMatch(cleaned)) return;
+    if (!mounted) return;
+    setState(() {
+      number1 = cleaned;
+      operand = '';
+      number2 = '';
+      _overwrite = true;
+      _syncStatus = SyncStatus.connected;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -343,7 +390,28 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
             child: PopupMenuButton<String>(
             initialValue: _mode,
-            icon: const _CalcGridIcon(),
+            icon: Stack(
+              alignment: Alignment.center,
+              children: [
+                const _CalcGridIcon(),
+                Positioned(
+                  right: -2,
+                  top: -2,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _syncStatus == SyncStatus.connected
+                          ? const Color(0xFF30D158)
+                          : _syncStatus == SyncStatus.error
+                              ? const Color(0xFFFF453A)
+                              : const Color(0xFF8E8E93),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             style: IconButton.styleFrom(
               backgroundColor: const Color(0xFF121214),
               foregroundColor: Colors.white,
@@ -359,7 +427,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               borderRadius: BorderRadius.circular(20),
               side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
             ),
-            onSelected: (value) => setState(() => _mode = value),
+            onSelected: (value) {
+              if (value == '基础' || value == '科学') {
+                setState(() {
+                  _mode = value;
+                  final pending = _pendingRemote;
+                  if (pending != null) {
+                    _pendingRemote = null;
+                    _applyRemoteValue(pending);
+                  }
+                });
+              } else {
+                setState(() => _mode = value);
+              }
+            },
             itemBuilder: (context) => [
               for (final m in ['基础', '科学', '数学笔记'])
                 PopupMenuItem(
@@ -585,6 +666,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       }
     } else {
       if (operand.isEmpty) {
+        if (_overwrite) {
+          number1 = '';
+          _overwrite = false;
+        }
         if (value == Btn.dot && number1.contains(Btn.dot)) return;
         number1 += value;
       } else {
@@ -595,10 +680,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     setState(() {});
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   Widget buildbutton(String value, {bool scientific = false}) {
     final isFunc = [
