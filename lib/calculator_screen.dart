@@ -31,6 +31,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   };
   WebSocketSyncClient? _syncClient;
   SyncStatus _syncStatus = SyncStatus.connecting;
+  SyncStatus get syncStatus => _syncStatus;
   bool _overwrite = false;
   String? _pendingRemote;
 
@@ -390,28 +391,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
             child: PopupMenuButton<String>(
             initialValue: _mode,
-            icon: Stack(
-              alignment: Alignment.center,
-              children: [
-                const _CalcGridIcon(),
-                Positioned(
-                  right: -2,
-                  top: -2,
-                  child: Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _syncStatus == SyncStatus.connected
-                          ? const Color(0xFF30D158)
-                          : _syncStatus == SyncStatus.error
-                              ? const Color(0xFFFF453A)
-                              : const Color(0xFF8E8E93),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            icon: const _CalcGridIcon(),
             style: IconButton.styleFrom(
               backgroundColor: const Color(0xFF121214),
               foregroundColor: Colors.white,
