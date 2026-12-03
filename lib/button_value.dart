@@ -1,10 +1,11 @@
 class Btn {
-  static const String clr = 'C';
+  static const String backspace = '⌫';
+  static const String clr = 'AC';
   static const String plusOrMinus = '+/-';
   static const String percent = '%';
   static const String divide = '÷';
   static const String multiply = '×';
-  static const String subtract = '-';
+  static const String subtract = '−';
   static const String add = '+';
   static const String calculate = '=';
   static const String no1 = '1';
@@ -19,9 +20,10 @@ class Btn {
   static const String zero = '0';
   static const String dot = '.';
 
+  // iOS 26 基础模式：第一排 ⌫ AC % ÷，最后一排 +/- 0 . =
   static const List<String> buttonValues = [
+    backspace,
     clr,
-    plusOrMinus,
     percent,
     divide,
     no7,
@@ -36,8 +38,12 @@ class Btn {
     no2,
     no3,
     add,
+    plusOrMinus,
     zero,
     dot,
     calculate,
   ];
+
+  // 科学模式额外一行
+  static const List<String> scientificValues = ['sin', 'cos', 'tan', '√', 'x²', 'π'];
 }
