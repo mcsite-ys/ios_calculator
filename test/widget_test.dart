@@ -15,7 +15,7 @@ void main() {
     expect(find.text('0'), findsWidgets);
     // 基础模式按钮存在
     expect(find.text('AC'), findsOneWidget);
-    expect(find.text('⌫'), findsOneWidget);
+    expect(find.bySemanticsLabel('⌫'), findsOneWidget);
     expect(find.text('÷'), findsOneWidget);
   });
 }
