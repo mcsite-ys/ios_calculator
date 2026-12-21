@@ -41,7 +41,7 @@ class ModeCalculatorIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _AssetIcon('calculator', width: size * 0.86, height: size, color: color);
+    return _AssetIcon('calculator', width: size * 153 / 211, height: size, color: color);
   }
 }
 
@@ -52,7 +52,7 @@ class BackspaceIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _AssetIcon('backspace', width: size * 1.08, height: size, color: color);
+    return _AssetIcon('backspace', width: size * 357 / 305, height: size, color: color);
   }
 }
 

@@ -739,10 +739,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 _topButton(
                   size: topSize,
                   onTap: () => setState(() => _menuOpen = !_menuOpen),
-                  child: Transform.translate(
-                    offset: Offset(topSize * 0.035, 0),
-                    child: ModeCalculatorIcon(size: topSize * 0.72, color: const Color(0xFFE6E6E6)),
-                  ),
+                  child: ModeCalculatorIcon(size: topSize * 0.52, color: const Color(0xFFE6E6E6)),
                 ),
               ],
             ),
@@ -765,8 +762,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           _formatNumber(_entry),
                           maxLines: 1,
                           style: TextStyle(
-                            fontSize: width * (scientific ? 56 : 76) / 471,
-                            fontWeight: FontWeight.w300,
+                            fontSize: width * (scientific ? 62 : 84) / 471,
+                            fontWeight: FontWeight.w400,
                             color: Colors.white,
                             height: 1.05,
                             letterSpacing: -1,
@@ -831,8 +828,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     value,
                     maxLines: 1,
                     style: TextStyle(
-                      fontSize: width * 60 / 471,
-                      fontWeight: FontWeight.w300,
+                      fontSize: width * 66 / 471,
+                      fontWeight: FontWeight.w400,
                       color: active ? Colors.white : const Color(0xFF8E8E93),
                       height: 1.05,
                     ),
@@ -1131,7 +1128,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     if (value == Btn.backspace) {
       label = Semantics(
         label: '⌫',
-        child: BackspaceIcon(size: pill ? height * 0.58 : height * 0.44, color: fg),
+        child: BackspaceIcon(size: pill ? height * 0.54 : height * 0.40, color: fg),
       );
     } else if (value == Btn.plusOrMinus) {
       label = Semantics(
